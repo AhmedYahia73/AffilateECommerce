@@ -30,6 +30,14 @@ const RESERVED_SUBDOMAINS = new Set([
   "affiliates",
   "ns1",
   "ns2",
+  "affilate",
+  "affilates",
+  "superadmin",
+  "readymade",
+  "template",
+  "webmail",
+  "autodiscover",
+  "autoconfig",
 ]);
 
 /**
