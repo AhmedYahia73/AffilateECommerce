@@ -1,50 +1,24 @@
 import jwt from "jsonwebtoken";
 import { UnauthorizedError } from "../Errors";
-import { TokenPayload } from "../types/custom";
+import type { TokenPayload } from "../types/custom";
 import "dotenv/config";
 
 const JWT_SECRET = process.env.JWT_SECRET as string;
 
-// ✅ للـ Super Admin (من جدول admins)
-export const generateAdminToken = (data: {
-  id: string;
-  name: string;
-  email: string;
-  phone?: string;
-}): string => {
-  const payload: TokenPayload = {
-    id: data.id,
-    name: data.name,
-    email: data.email,
-    phone: data.phone,
-    role: "admin",
-  };
+/** `role` keeps this token out of the other services, which share the same secret. */
+export const generateAffiliateToken = (id: string): string => {
+  const payload: TokenPayload = { id, role: "affiliate" };
   return jwt.sign(payload, JWT_SECRET, { expiresIn: "7d" });
 };
 
-// ✅ للـ User / Tenant (من جدول users)
-export const generateUserToken = (data: {
-  id: string;
-  name: string;
-  email: string;
-  phone?: string;
-  role: "admin" | "leader" | "sales" | "user";
-}): string => {
-  const payload: TokenPayload = {
-    id: data.id,
-    name: data.name,
-    email: data.email,
-    phone: data.phone,
-    role: data.role as any,
-  };
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: "7d" });
-};
-
-// 🛡️ التحقق من صحة الـ Token وفك تشفيره
-export const verifyToken = (token: string): TokenPayload => {
+/** Store and super admin tokens are signed with the same secret, so the role is checked too. */
+export const verifyAffiliateToken = (token: string): TokenPayload => {
+  let payload: TokenPayload;
   try {
-    return jwt.verify(token, JWT_SECRET) as TokenPayload;
-  } catch (error) {
+    payload = jwt.verify(token, JWT_SECRET) as TokenPayload;
+  } catch {
     throw new UnauthorizedError("Invalid token");
   }
+  if (payload.role !== "affiliate") throw new UnauthorizedError("Invalid token");
+  return payload;
 };

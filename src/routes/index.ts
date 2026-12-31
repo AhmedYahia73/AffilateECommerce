@@ -1,14 +1,10 @@
 import { Router } from "express";
-import authRoute from "./auth";
-import superAdminRoute from "./super_admin";
-import uploadRoute from "./upload";
-import callbacksRoute from "./callbacks";
+import affiliateRoute from "./affilate";
+import internalRoute from "./internal";
 
 const route = Router();
 
-route.use("/", callbacksRoute);
-route.use("/auth", authRoute);
-route.use("/upload", uploadRoute);
-route.use("/super_admin", superAdminRoute);
+route.use("/affiliate", affiliateRoute);
+route.use("/internal", internalRoute);
 
 export default route;

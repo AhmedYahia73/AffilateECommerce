@@ -3,3 +3,5 @@ node_modules
 uploads
 dist/uploads
 src/scripts/generate_test_tokens.ts
+
+private_uploads

@@ -1,19 +1,37 @@
-// src/middlewares/authenticated.ts
+import { NextFunction, Request, Response } from "express";
+import { eq } from "drizzle-orm";
+import { db } from "../models/db";
+import { affiliates } from "../models/schema";
+import { ForbiddenError, UnauthorizedError } from "../Errors";
+import { verifyAffiliateToken } from "../utils/auth";
 
-import { Request, Response, NextFunction } from "express";
-import { verifyToken } from "../utils/auth";
-import { UnauthorizedError } from "../Errors";
+type Affiliate = typeof affiliates.$inferSelect;
 
-export const authenticated = (req: Request, res: Response, next: NextFunction) => {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    throw new UnauthorizedError("No token provided");
+/** Throws when the account may not use the dashboard. Used at login and on every request. */
+export function assertAffiliateAllowed(affiliate: Affiliate): void {
+  if (!affiliate.email_verified) throw new ForbiddenError("Email is not verified");
+  if (affiliate.approval_status !== "approved") {
+    throw new ForbiddenError("Affiliate is not approved", {
+      approvalStatus: affiliate.approval_status,
+      rejectReason: affiliate.approval_status === "rejected" ? affiliate.reject_reason : null,
+    });
   }
+  if (affiliate.status !== "active") throw new ForbiddenError("Affiliate is inactive");
+}
 
-  const token = authHeader.split(" ")[1];
-  const decoded = verifyToken(token);
+export const authenticated = async (req: Request, _res: Response, next: NextFunction) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader?.startsWith("Bearer ")) throw new UnauthorizedError("No token provided");
 
-  req.user = decoded;
-  next();
+    const { id } = verifyAffiliateToken(authHeader.slice("Bearer ".length));
+    const [affiliate] = await db.select().from(affiliates).where(eq(affiliates.id, id)).limit(1);
+    if (!affiliate) throw new UnauthorizedError("Invalid token");
+
+    assertAffiliateAllowed(affiliate);
+    req.affiliate = affiliate;
+    next();
+  } catch (error) {
+    next(error);
+  }
 };

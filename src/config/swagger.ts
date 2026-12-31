@@ -459,33 +459,12 @@ export const setupSwagger = (app: Express, apiRouter?: Router) => {
     definition: {
       openapi: "3.0.0",
       info: {
-        title: "Central Super Admin API Documentation",
+        title: "Affiliate API Documentation",
         version: "1.0.0",
         description:
           "API documentation automatically generated from Express Routes & Zod Validation Schemas",
       },
-      servers: [
-        {
-          url: "/",
-          description: "Current Host (Relative URL - Recommended for https://super.wegostores.com)",
-        },
-        {
-          url: "https://super.wegostores.com",
-          description: "Super Admin Production Server (WegoStores)",
-        },
-        {
-          url: "https://wegostores.com",
-          description: "Main Production Server",
-        },
-        {
-          url: "http://localhost:3001",
-          description: "Local Development Server",
-        },
-        {
-          url: "https://salesbcknd.systego.net",
-          description: "Alternate Production Server",
-        },
-      ],
+      servers: [{ url: "/", description: "Current host" }],
       components: {
         securitySchemes: {
           bearerAuth: {
@@ -553,5 +532,5 @@ export const setupSwagger = (app: Express, apiRouter?: Router) => {
     app.get(`${uiPath}/`, swaggerUi.setup(swaggerSpec, swaggerUiOptions));
   }
 
-  console.log("📝 Swagger documentation is available at https://super.wegostores.com/docs-api");
+  console.log("📝 Swagger documentation is available at /docs-api");
 };

@@ -8,22 +8,13 @@ import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
-import http from "http";
-import { Server } from "socket.io";
-import { startOrderLimitMonitor } from "./services/orderLimitService";
+import { startDomainSslMonitor } from "./services/domainService";
 
 dotenv.config();
 
 const app = express();
-app.set("trust proxy", true);
-
-const httpServer = http.createServer(app);
-const io = new Server(httpServer, {
-  cors: {
-    origin: "*",
-    methods: ["GET", "POST"],
-  },
-});
+// One proxy (Plesk) in front. `true` would let a client fake its address and skip the rate limit
+app.set("trust proxy", 1);
 
 app.use(
   cors({
@@ -46,15 +37,15 @@ app.use(
   })
 );
 app.use(cookieParser());
-app.use(express.json({ limit: "20mb" }));
-app.use(express.urlencoded({ extended: true, limit: "20mb" }));
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 
 // تفعيل Swagger مع قراءة الـ Routes والـ Zod Validators تلقائياً
 setupSwagger(app, ApiRoute);
 
 app.get("/api/test", (req, res, next) => {
-  res.json({ message: "API is working! notify token" });
+  res.json({ message: "Affiliate API is working!" });
 });
 
 app.use("/api", ApiRoute);
@@ -65,9 +56,9 @@ app.use((req, res, next) => {
 
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3002;
 
-httpServer.listen(PORT, () => {
+app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
-  startOrderLimitMonitor();
+  startDomainSslMonitor();
 });
