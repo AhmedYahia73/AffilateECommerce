@@ -36,6 +36,10 @@ export function uploadImageField(fieldName: string, directory: string) {
   }).single(fieldName);
 
   return (req: Request, res: Response, next: NextFunction) => {
+    // A refused request leaves no file. After a server error the account may already use the file
+    res.on("finish", () => {
+      if (res.statusCode >= 400 && res.statusCode < 500) void removeUploadedFile(req.file);
+    });
     parse(req, res, (err: any) => {
       if (err instanceof multer.MulterError) return next(new BadRequest(err.message));
       next(err);

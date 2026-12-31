@@ -2659,6 +2659,39 @@ POST /api/sub_admin/extras/order
 
 `GET` returns the extras this store may buy, with the client price, `requested` (true when the affiliate chose the extra in `POST /stores`), `billing`, and `paymentStatus`. `POST` uses the same body as the package order, with `extras` required. It is multipart, with the `receipt` file. The extras are activated when the super admin approves the order.
 
+```json
+{
+  "extras": [
+    {
+      "id": "extra-uuid-1",
+      "name": "Data entry",
+      "names": { "en": "Data entry", "ar": "إدخال البيانات" },
+      "description": "Enter the store products",
+      "is_once": false,
+      "price": null,
+      "monthly_price": 150,
+      "yearly_price": 1400,
+      "sort": 1,
+      "requested": true,
+      "billing": "monthly",
+      "paymentStatus": "unpaid",
+      "end_date": null
+    }
+  ],
+  "payment_methods": [{ "id": "pm-uuid", "name": "Bank", "icon": null, "description": null }]
+}
+```
+
+In a multipart request, `extras` is sent as a JSON string. Both order paths return the saved order in `user_order`, with `package_id` `null` for an order of extras only.
+
+| Case | Result |
+| --- | --- |
+| `billing_cycle` does not match `is_once`, or the extra has no price for it | **400** |
+| A one-time extra the store already owns | **400** |
+| A one-time extra that is already in an order waiting for approval | **409** |
+| Unknown or inactive extra | **404** |
+| A POS extra on a store linked to an affiliate | **400** with message `POS is not available for affiliates` |
+
 ### 31.9 Profit
 
 The super admin sets the monthly targets and the percentage. The affiliate can read them and cannot change them.
