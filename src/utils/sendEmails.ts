@@ -1,21 +1,22 @@
 import nodemailer from "nodemailer";
 
-const emailPort = Number(process.env.EMAIL_PORT) || 465;
-const emailSecure =
-  process.env.EMAIL_SECURE !== undefined
-    ? process.env.EMAIL_SECURE === "true"
-    : emailPort === 465;
+function getTransporter() {
+  const emailPort = Number(process.env.EMAIL_PORT) || 465;
+  const emailSecure =
+    process.env.EMAIL_SECURE !== undefined
+      ? process.env.EMAIL_SECURE === "true"
+      : emailPort === 465;
 
-// Transporter configuration
-const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST || "smtp.gmail.com",
-  port: emailPort,
-  secure: emailSecure,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+  return nodemailer.createTransport({
+    host: process.env.EMAIL_HOST || "smtp.gmail.com",
+    port: emailPort,
+    secure: emailSecure,
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
+    },
+  });
+}
 
 const getFromAddress = () => {
   const fromName = process.env.EMAIL_FROM_NAME || "WegoStores";
@@ -43,7 +44,7 @@ export async function sendAffiliateVerificationEmail(params: { to: string; name:
     "شكراً لتسجيلك في برنامج الأفلييت. اضغط على الرابط لتأكيد بريدك الإلكتروني.",
     "الرابط صالح لمدة 24 ساعة. بعد التأكيد نراجع بياناتك ونرسل لك النتيجة.",
   ];
-  await transporter.sendMail({
+  await getTransporter().sendMail({
     from: getFromAddress(),
     to: params.to,
     subject: "تأكيد البريد الإلكتروني — WegoStores",

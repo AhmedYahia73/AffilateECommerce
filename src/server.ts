@@ -1,16 +1,14 @@
+import "dotenv/config";
 import express from "express";
 import path from "path";
 import { setupSwagger } from "./config/swagger";
 import ApiRoute from "./routes";
 import { errorHandler } from "./middlewares/errorHandler";
 import { NotFound } from "./Errors";
-import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { startDomainSslMonitor } from "./services/domainService";
-
-dotenv.config();
 
 const app = express();
 // One proxy (Plesk) in front. `true` would let a client fake its address and skip the rate limit
