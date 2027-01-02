@@ -10,8 +10,14 @@ const email = z
 const link = z
   .string()
   .trim()
-  .url("Must be a URL")
-  .refine((value) => /^https?:\/\//i.test(value), "Must be a URL")
+  .refine((value) => {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === "http:" || parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "Must be a URL")
   .nullable()
   .optional();
 

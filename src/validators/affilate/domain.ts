@@ -32,7 +32,12 @@ export const domainSchema = z.object({
     z.object({
       domainType: z.literal("custom"),
       subdomain: z.string().nullable().optional(),
-      customDomain: z.string({ required_error: "customDomain is required" }).trim().min(1, "customDomain is required").max(255),
+      customDomain: z
+        .string({ required_error: "customDomain is required" })
+        .trim()
+        .min(1, "customDomain is required")
+        .max(255)
+        .refine((val) => !/^[a-z]+:\/\//i.test(val), "customDomain must not include protocol (e.g. https://)"),
     }),
   ]),
 });

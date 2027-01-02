@@ -30,6 +30,9 @@ export async function assertCustomDomainAvailable(
   rawDomain: string,
   ownAffiliateId?: string
 ): Promise<string> {
+  if (/^[a-z]+:\/\//i.test(rawDomain.trim())) {
+    throw new BadRequest("Custom domain must not include protocol (e.g. https://)");
+  }
   const domain = normalizeDomainName(rawDomain);
   const invalid = validateCustomDomain(domain);
   if (invalid) throw new BadRequest(invalid);
